@@ -1,0 +1,273 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-labelledby="pTitle pDesc">
+  <title id="pTitle">Architecture et pipeline de Trivalia</title>
+  <desc id="pDesc">Parcours d'achat réel : pages Blade et Bootstrap, controleurs Laravel ProductController et StripePaymentController, session Stripe Checkout en mode payment, retour stripeCheckoutSuccess vers products.show, base MySQL Eloquent seedée en 3 formules et authentification Breeze/Fortify.</desc>
+  <defs>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#12151B"/>
+      <stop offset="100%" stop-color="#0B0E13"/>
+    </linearGradient>
+    <radialGradient id="bgGlow" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#E3B341" stop-opacity="0.08"/>
+      <stop offset="60%" stop-color="#39C5D8" stop-opacity="0.025"/>
+      <stop offset="100%" stop-color="#090D11" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="packetGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F6D56B" stop-opacity="0.7"/>
+      <stop offset="45%" stop-color="#E3B341" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#E3B341" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hexPattern" width="72.00" height="83.138" patternUnits="userSpaceOnUse">
+      <path d="M24.00,0.00 L12.00,20.78 L-12.00,20.78 L-24.00,0.00 L-12.00,-20.78 L12.00,-20.78 Z M24.00,41.57 L12.00,62.35 L-12.00,62.35 L-24.00,41.57 L-12.00,20.78 L12.00,20.78 Z M60.00,20.78 L48.00,41.57 L24.00,41.57 L12.00,20.78 L24.00,0.00 L48.00,0.00 Z M60.00,62.35 L48.00,83.14 L24.00,83.14 L12.00,62.35 L24.00,41.57 L48.00,41.57 Z" fill="none" stroke="#E3B341" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#E3B341"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#39C5D8"/>
+    </marker>
+    <style>
+      .sans { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; }
+      .title { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; font-size: 20px; font-weight: 700; fill: #F5F7FA; }
+      .sub { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; font-size: 15px; font-weight: 400; fill: #B8BCC8; }
+      .sub2 { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; font-size: 15px; font-weight: 400; fill: #9CA3AF; }
+      .hdr { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 1.4px; fill: #F6D56B; }
+      .conn { fill: none; stroke: #E3B341; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: 0.55; }
+      .conn-teal { fill: none; stroke: #39C5D8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: 0.6; }
+      .lane { fill: none; stroke: #39C5D8; stroke-width: 1; stroke-dasharray: 3 8; stroke-opacity: 0.2; }
+      .legend { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; font-size: 15px; fill: #B8BCC8; }
+      .mono { font-family: ui-monospace, 'Cascadia Code', 'DejaVu Sans Mono', 'Courier New', monospace; }
+    </style>
+
+    <path id="route-link1" d="M 358 135 L 442 135"/>
+    <path id="route-link2" d="M 758 135 L 842 135"/>
+    <path id="route-buy" d="M 358 164 L 392 164 L 392 209 L 800 209 L 800 135 L 842 135"/>
+    <path id="route-return" d="M 1000 192 L 1000 226"/>
+    <path id="route-return-left" d="M 842 283 L 758 283"/>
+    <path id="route-db" d="M 600 340 L 600 374"/>
+    <path id="route-auth" d="M 200 340 L 200 357 L 966 357 L 966 374"/>
+  </defs>
+
+  <rect width="1200" height="520" fill="#090D11"/>
+  <rect width="1200" height="520" fill="url(#hexPattern)"/>
+  <rect width="1200" height="520" fill="url(#bgGlow)"/>
+
+  <!-- Header -->
+  <line x1="24" y1="52" x2="1176" y2="52" stroke="#E3B341" stroke-opacity="0.2" stroke-width="1"/>
+  <rect x="44" y="20" width="9" height="9" fill="#E3B341" transform="rotate(45 48.5 24.5)"/>
+  <text x="62" y="30" class="hdr">01 · BLADE STOREFRONT</text>
+  <rect x="444" y="20" width="9" height="9" fill="#E3B341" transform="rotate(45 448.5 24.5)"/>
+  <text x="462" y="30" class="hdr">02 · LARAVEL CONTROLLERS</text>
+  <rect x="844" y="20" width="9" height="9" fill="#39C5D8" transform="rotate(45 848.5 24.5)"/>
+  <text x="862" y="30" class="hdr">03 · STRIPE CHECKOUT</text>
+
+  <!-- Open corridor lanes -->
+  <line x1="60" y1="209" x2="1140" y2="209" class="lane"/>
+  <line x1="60" y1="357" x2="1140" y2="357" class="lane"/>
+  <line x1="400" y1="66" x2="400" y2="360" stroke="#E3B341" stroke-opacity="0.07" stroke-width="1"/>
+  <line x1="800" y1="66" x2="800" y2="360" stroke="#E3B341" stroke-opacity="0.07" stroke-width="1"/>
+
+  <!-- Static connectors (all in corridors and open lanes, never inside boxes) -->
+  <path d="M 358 135 L 442 135" class="conn" marker-end="url(#arrowGold)"/>
+  <path d="M 758 135 L 842 135" class="conn" marker-end="url(#arrowGold)"/>
+  <path d="M 358 164 L 392 164 L 392 209 L 800 209 L 800 135 L 842 135" fill="none" stroke="#E3B341" stroke-width="1.5" stroke-opacity="0.28"/>
+  <path d="M 1000 192 L 1000 226" class="conn-teal" marker-end="url(#arrowTeal)"/>
+  <path d="M 842 283 L 758 283" class="conn-teal" marker-end="url(#arrowTeal)"/>
+  <path d="M 600 340 L 600 374" class="conn" marker-end="url(#arrowGold)"/>
+  <path d="M 200 340 L 200 357 L 966 357 L 966 374" class="conn-teal" marker-end="url(#arrowTeal)"/>
+
+  <!-- Corridor labels (14px mono, centered in 84px corridors) -->
+  <text x="400" y="122" text-anchor="middle" class="mono" font-size="14" fill="#F6D56B">Buy</text>
+  <text x="800" y="122" text-anchor="middle" class="mono" font-size="14" fill="#F6D56B">URL</text>
+  <text x="785" y="270" text-anchor="middle" class="mono" font-size="14" fill="#7AD6E0">OK</text>
+  <rect x="608" y="348" width="38" height="20" rx="4" fill="#090D11"/><text x="614" y="363" class="mono" font-size="14" fill="#F6D56B">SQL</text>
+
+  <!-- Cards -->
+  <g>
+    <rect x="42" y="78" width="316" height="114" rx="12" fill="url(#cardGrad)" stroke="#E3B341" stroke-opacity="0.34" stroke-width="1.5"/>
+    <rect x="42" y="96" width="4" height="78" rx="2" fill="#E3B341"/>
+    <circle cx="338" cy="102" r="3.6" fill="#39C5D8">
+      <animate attributeName="opacity" values="1;0.3;1" dur="2.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="60" y="109" class="title">Store &amp; plans</text>
+    <text x="60" y="142" class="sub">/photos · /subscription</text>
+    <text x="60" y="167" class="sub2">Buy button → stripe.checkout</text>
+  </g>
+  <g>
+    <rect x="442" y="78" width="316" height="114" rx="12" fill="url(#cardGrad)" stroke="#E3B341" stroke-opacity="0.34" stroke-width="1.5"/>
+    <rect x="442" y="96" width="4" height="78" rx="2" fill="#E3B341"/>
+    <circle cx="738" cy="102" r="3.6" fill="#39C5D8">
+      <animate attributeName="opacity" values="1;0.3;1" dur="2.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="460" y="109" class="title">stripeCheckout</text>
+    <text x="460" y="142" class="sub">StripePaymentController</text>
+    <text x="460" y="167" class="sub2">sessions.create · mode payment</text>
+  </g>
+  <g>
+    <rect x="842" y="78" width="316" height="114" rx="12" fill="url(#cardGrad)" stroke="#E3B341" stroke-opacity="0.34" stroke-width="1.5"/>
+    <rect x="842" y="96" width="4" height="78" rx="2" fill="#39C5D8"/>
+    <circle cx="1138" cy="102" r="3.6" fill="#E3B341">
+      <animate attributeName="opacity" values="1;0.3;1" dur="2.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="860" y="109" class="title">Stripe Checkout</text>
+    <text x="860" y="142" class="sub">Stripe-hosted checkout page</text>
+    <text x="860" y="167" class="sub2">card + link · currency USD</text>
+  </g>
+  <g>
+    <rect x="42" y="226" width="316" height="114" rx="12" fill="url(#cardGrad)" stroke="#E3B341" stroke-opacity="0.34" stroke-width="1.5"/>
+    <rect x="42" y="244" width="4" height="78" rx="2" fill="#39C5D8"/>
+    <circle cx="338" cy="250" r="3.6" fill="#E3B341">
+      <animate attributeName="opacity" values="1;0.3;1" dur="2.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="60" y="257" class="title">Customer account</text>
+    <text x="60" y="290" class="sub">Breeze · Fortify · Sanctum</text>
+    <text x="60" y="315" class="sub2">/login · /register · /profile</text>
+  </g>
+  <g>
+    <rect x="442" y="226" width="316" height="114" rx="12" fill="url(#cardGrad)" stroke="#E3B341" stroke-opacity="0.34" stroke-width="1.5"/>
+    <rect x="442" y="244" width="4" height="78" rx="2" fill="#E3B341"/>
+    <circle cx="738" cy="250" r="3.6" fill="#39C5D8">
+      <animate attributeName="opacity" values="1;0.3;1" dur="2.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="460" y="257" class="title">products.show</text>
+    <text x="460" y="290" class="sub">Product detail page</text>
+    <text x="460" y="315" class="sub2">Flash: Payment successful.</text>
+  </g>
+  <g>
+    <rect x="842" y="226" width="316" height="114" rx="12" fill="url(#cardGrad)" stroke="#E3B341" stroke-opacity="0.34" stroke-width="1.5"/>
+    <rect x="842" y="244" width="4" height="78" rx="2" fill="#39C5D8"/>
+    <circle cx="1138" cy="250" r="3.6" fill="#E3B341">
+      <animate attributeName="opacity" values="1;0.3;1" dur="2.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="860" y="257" class="title">stripeCheckoutSuccess</text>
+    <text x="860" y="290" class="sub">Retrieve session_id via API</text>
+    <text x="860" y="315" class="sub2">Redirects to products.show</text>
+  </g>
+  <g>
+    <rect x="42" y="374" width="696" height="80" rx="12" fill="url(#cardGrad)" stroke="#E3B341" stroke-opacity="0.34" stroke-width="1.5"/>
+    <rect x="42" y="392" width="4" height="44" rx="2" fill="#E3B341"/>
+    <text x="60" y="402" class="title">MySQL · Eloquent · Seeders</text>
+    <text x="60" y="427" class="sub">products (price decimal(8,2)), posts, users — migrate --seed</text>
+    <text x="60" y="449" class="sub2">ProductsTableSeeder: Collibri $10 · Toucan $25 · Eagle $50</text>
+  </g>
+  <g>
+    <rect x="774" y="374" width="384" height="80" rx="12" fill="url(#cardGrad)" stroke="#39C5D8" stroke-opacity="0.34" stroke-width="1.5"/>
+    <rect x="774" y="392" width="4" height="44" rx="2" fill="#39C5D8"/>
+    <text x="792" y="402" class="title">Auth &amp; session</text>
+    <text x="792" y="427" class="sub">Middleware auth · verified</text>
+    <text x="792" y="449" class="sub2">Protected dashboard</text>
+  </g>
+
+  <!-- Animated packets -->
+  <g>
+    <g>
+      <circle r="14" fill="url(#packetGlow)"/>
+      <circle r="4.2" fill="#E3B341"/>
+      <circle r="1.8" fill="#FDF6E3"/>
+      <animateMotion dur="3.2s" begin="0s" repeatCount="indefinite">
+        <mpath href="#route-link1"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="14" fill="url(#packetGlow)"/>
+      <circle r="4.2" fill="#E3B341"/>
+      <circle r="1.8" fill="#FDF6E3"/>
+      <animateMotion dur="3.2s" begin="-1.6s" repeatCount="indefinite">
+        <mpath href="#route-link1"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="14" fill="url(#packetGlow)"/>
+      <circle r="4.2" fill="#E3B341"/>
+      <circle r="1.8" fill="#FDF6E3"/>
+      <animateMotion dur="3.2s" begin="-0.5s" repeatCount="indefinite">
+        <mpath href="#route-link2"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="14" fill="url(#packetGlow)"/>
+      <circle r="4.2" fill="#E3B341"/>
+      <circle r="1.8" fill="#FDF6E3"/>
+      <animateMotion dur="3.2s" begin="-2.1s" repeatCount="indefinite">
+        <mpath href="#route-link2"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="14" fill="url(#packetGlow)"/>
+      <circle r="4.2" fill="#E3B341"/>
+      <circle r="1.8" fill="#FDF6E3"/>
+      <animateMotion dur="7s" begin="0s" repeatCount="indefinite">
+        <mpath href="#route-buy"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="14" fill="url(#packetGlow)"/>
+      <circle r="4.2" fill="#E3B341"/>
+      <circle r="1.8" fill="#FDF6E3"/>
+      <animateMotion dur="7s" begin="-3.5s" repeatCount="indefinite">
+        <mpath href="#route-buy"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="14" fill="url(#packetGlow)"/>
+      <circle r="4.2" fill="#39C5D8"/>
+      <circle r="1.8" fill="#FDF6E3"/>
+      <animateMotion dur="5.5s" begin="0s" repeatCount="indefinite">
+        <mpath href="#route-return"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="14" fill="url(#packetGlow)"/>
+      <circle r="4.2" fill="#39C5D8"/>
+      <circle r="1.8" fill="#FDF6E3"/>
+      <animateMotion dur="5.5s" begin="-2.75s" repeatCount="indefinite">
+        <mpath href="#route-return"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="14" fill="url(#packetGlow)"/>
+      <circle r="4.2" fill="#E3B341"/>
+      <circle r="1.8" fill="#FDF6E3"/>
+      <animateMotion dur="4.6s" begin="-0.8s" repeatCount="indefinite">
+        <mpath href="#route-db"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="14" fill="url(#packetGlow)"/>
+      <circle r="4.2" fill="#E3B341"/>
+      <circle r="1.8" fill="#FDF6E3"/>
+      <animateMotion dur="4.6s" begin="-3.1s" repeatCount="indefinite">
+        <mpath href="#route-db"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="14" fill="url(#packetGlow)"/>
+      <circle r="4.2" fill="#39C5D8"/>
+      <circle r="1.8" fill="#FDF6E3"/>
+      <animateMotion dur="6.4s" begin="-1.2s" repeatCount="indefinite">
+        <mpath href="#route-auth"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="14" fill="url(#packetGlow)"/>
+      <circle r="4.2" fill="#39C5D8"/>
+      <circle r="1.8" fill="#FDF6E3"/>
+      <animateMotion dur="6.4s" begin="-4.4s" repeatCount="indefinite">
+        <mpath href="#route-auth"/>
+      </animateMotion>
+    </g>
+    <g>
+      <circle r="13" fill="url(#packetGlow)"/>
+      <circle r="4" fill="#39C5D8"/>
+      <circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="3.2s" begin="-1.1s" repeatCount="indefinite">
+        <mpath href="#route-return-left"/>
+      </animateMotion>
+    </g>
+  </g>
+
+  <!-- Footer legend -->
+  <rect x="42" y="481" width="10" height="10" rx="2" fill="#E3B341"/>
+  <text x="60" y="491" class="legend">Purchase flow &amp; product data (MySQL seeded with 3 plans: $10 / $25 / $50)</text>
+  <rect x="700" y="481" width="10" height="10" rx="2" fill="#39C5D8"/>
+  <text x="718" y="491" class="legend">Stripe success_url return &amp; Laravel session auth</text>
+</svg>
